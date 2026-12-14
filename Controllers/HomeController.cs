@@ -1,24 +1,44 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using ActivityTracker.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace ActivityTracker.Controllers;
-
-public class HomeController : Controller
+namespace ActivityTracker.Controllers
 {
-    public IActionResult Index()
+    public class HomeController : Controller
     {
-        return View();
-    }
+        private readonly ApplicationDbContext _context;
+        public HomeController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+        public async Task<IActionResult> Index()    
+        {
+            return View(await _context.DbSetsSets.ToListAsync());
+        }
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+        public IActionResult Create()   
+        {
+            return View();
+        }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        public async Task<IActionResult> Create(DbSets model)   
+        {
+            if (!ModelState.IsValid) return View(model);
+            _context.DbSetsSets.Add(model);
+            await _context.SaveChangesAsync();
+            return View(model);
+        }
+
+        public IActionResult Privacy()  
+        {
+            return View();
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
     }
 }
